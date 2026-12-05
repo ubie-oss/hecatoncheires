@@ -21,6 +21,7 @@ import (
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casewriter"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/core"
 	githubtool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/github"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	knowledgetool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/knowledge"
 	memotool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/memo"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
@@ -66,6 +67,8 @@ type Options struct {
 	// JiraTools carries the already-expanded Jira read tools (see
 	// pkg/agent/tool/jira). Live-only, like GitHub.
 	JiraTools []gollem.Tool
+	// Google is the Google Workspace read client. Live-only, like GitHub.
+	Google googletool.Client
 	// SlackToolLimits bounds what a Slack read tool's result may inject into
 	// the model context, exactly as it does in serve. It applies to the
 	// simulated Slack tools too: a scenario whose simulated result would be
@@ -343,6 +346,9 @@ func Build(ctx context.Context, sc *scenario.Scenario, opts Options) (*Env, erro
 	}
 	if len(opts.JiraTools) > 0 {
 		ucOpts = append(ucOpts, usecase.WithJiraTools(opts.JiraTools))
+	}
+	if opts.Google != nil {
+		ucOpts = append(ucOpts, usecase.WithGoogleToolClient(opts.Google))
 	}
 
 	uc := usecase.New(repo, registry, ucOpts...)

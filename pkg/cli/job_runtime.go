@@ -17,6 +17,7 @@ import (
 	agentkernel "github.com/m-mizutani/hecatoncheires/pkg/agent/kernel"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casewriter"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/core"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	knowledgetool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/knowledge"
 	memotool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/memo"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
@@ -189,6 +190,7 @@ func buildTickRuntime(
 		SlackRetriever: uc.SlackMessageRetriever(),
 		SlackLimits:    uc.SlackToolLimits(),
 		NotionTool:     uc.NotionToolClient(),
+		GoogleTool:     uc.GoogleToolClient(),
 		JiraTools:      integrations.jiraTools,
 		Durable:        durable.Runtime,
 	})
@@ -229,6 +231,7 @@ type tickIntegrationConfigs struct {
 	// left it out would run the Slack reads unbounded while serve bounded them.
 	SlackTool *config.SlackTool
 	Jira      *config.Jira
+	Google    *config.GoogleWorkspace
 	WebFetch  *config.WebFetch
 	// NotionToken backs both the Source service and the notion__* agent tools,
 	// exactly as it does in serve. Empty disables both.
@@ -253,6 +256,9 @@ func (c tickIntegrationConfigs) Validate() error {
 	}
 	if c.Jira == nil {
 		return goerr.New("jira configuration is required")
+	}
+	if c.Google == nil {
+		return goerr.New("google workspace configuration is required")
 	}
 	if c.WebFetch == nil {
 		return goerr.New("webfetch configuration is required")
@@ -356,6 +362,17 @@ func configureTickIntegrations(ctx context.Context, cfg tickIntegrationConfigs) 
 		logging.Default().Info("Jira service enabled for the sweep", logAttrsToArgs(cfg.Jira.LogAttrs())...)
 	} else {
 		logging.Default().Warn("Jira not configured; scheduled Job runs will have no jira_* tools")
+	}
+
+	googleToolClient, err := cfg.Google.Configure(ctx)
+	if err != nil {
+		return tickIntegrations{}, goerr.Wrap(err, "init google workspace tools for the sweep")
+	}
+	if googleToolClient != nil {
+		out.ucOpts = append(out.ucOpts, usecase.WithGoogleToolClient(googleToolClient))
+		logging.Default().Info("Google Workspace tools enabled for the sweep", logAttrsToArgs(cfg.Google.LogAttrs())...)
+	} else {
+		logging.Default().Warn("Google Workspace tools not enabled; scheduled Job runs will have no google__* tools")
 	}
 
 	// The webfetch tool screens fetched content for prompt injection through the
@@ -517,6 +534,7 @@ type jobRuntimeDeps struct {
 	SlackSearch    slacktool.SearchService    // slack__search_messages
 	SlackRetriever slacktool.MessageRetriever // slack__get_messages via User token
 	NotionTool     notiontool.Client          // notion__search / notion__get_page / notion__get_database
+	GoogleTool     googletool.Client          // google__get_document / google__get_spreadsheet / google__get_presentation
 
 	// SlackLimits bounds how much of a Slack read tool's result reaches the
 	// model context (see config.SlackTool). The zero value disables both bounds.
@@ -810,6 +828,10 @@ func buildJobTools(deps jobRuntimeDeps, adapters jobToolAdapters, c *model.Case,
 	// notion__get_database). New returns no tool when the client is nil, so this
 	// is safe in deployments without Notion.
 	out = append(out, notiontool.New(notiontool.Deps{Client: deps.NotionTool})...)
+	// Google Workspace read-only tools (google__get_document /
+	// google__get_spreadsheet / google__get_presentation). Same nil rule as
+	// Notion: no client, no tools.
+	out = append(out, googletool.New(googletool.Deps{Client: deps.GoogleTool})...)
 	out = append(out, webfetch.New(deps.WebFetch)...)
 	// Jira read tools (jira_list_projects / jira_search_issues / jira_get_issues).
 	// Already expanded at startup (see JiraTools doc comment); appended

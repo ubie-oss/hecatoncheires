@@ -23,7 +23,7 @@ flowchart TD
 1. [Getting Started](getting_started.md)
 2. [Deployment](deployment.md) — Firestore, Cloud Storage, LLM provider, secrets
 3. [Slack Integration](slack.md) — Slack App setup (OAuth, Events, Interactivity, Slash, Enterprise Grid)
-4. [Integrations](integrations/README.md) — Notion, GitHub, and Jira
+4. [Integrations](integrations/README.md) — Notion, GitHub, Jira, and Google Workspace
 
 ### Configuring — "how do I customize it?"
 1. [Configuration](configuration.md) — the complete `config.toml` reference
@@ -53,7 +53,7 @@ flowchart TD
 | [eval.md](eval.md) | Offline scenario-based evaluation of LLM workflows |
 | [export.md](export.md) | BigQuery export of workspace data |
 | [slack.md](slack.md) | Slack App setup and integration |
-| [integrations/](integrations/README.md) | Notion, GitHub, and Jira integrations (one page per service) |
+| [integrations/](integrations/README.md) | Notion, GitHub, Jira, and Google Workspace integrations (one page per service) |
 | [mcp.md](mcp.md) | MCP server (read-only Workspace/Case/Action tools, Rego authorization) |
 | [user_guide.md](user_guide.md) | End-user guide (Slack workflows) |
 | [operations.md](operations.md) | Operations and runbook |

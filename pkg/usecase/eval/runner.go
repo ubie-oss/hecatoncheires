@@ -21,6 +21,7 @@ import (
 
 	agentkernel "github.com/m-mizutani/hecatoncheires/pkg/agent/kernel"
 	githubtool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/github"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
 	slacktool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/slack"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/webfetch"
@@ -58,6 +59,7 @@ func ToolCatalog() []toolCatalogEntry {
 		{Name: toolsim.ToolNotionSearch, Description: "Search Notion, read a page's Markdown, describe a database's columns, and search its rows (one key covers all four Notion tools)", ReadOnly: true, Simulatable: true},
 		{Name: toolsim.ToolGitHubSearch, Description: "Search GitHub issues/PRs (live-only in v1)", ReadOnly: true, Simulatable: false},
 		{Name: toolsim.ToolJiraSearch, Description: "List Jira projects and search/fetch issues (live-only in v1)", ReadOnly: true, Simulatable: false},
+		{Name: toolsim.ToolGoogleWorkspace, Description: "Read a Google Document, Spreadsheet or Presentation shared with the deployment's Google account (one key covers all three Google tools; live-only)", ReadOnly: true, Simulatable: false},
 		{Name: toolsim.ToolWebFetch, Description: "Fetch a URL and return its content as Markdown, screened for prompt injection (live-only)", ReadOnly: true, Simulatable: false},
 		{Name: toolsim.ToolKnowledgeCreateTag, Description: "Create a knowledge tag; must call knowledge__list_tags first to avoid duplicates. Returns the new tag id.", ReadOnly: false, Simulatable: true},
 		{Name: toolsim.ToolKnowledgeUpdateTag, Description: "Rename an existing knowledge tag by id.", ReadOnly: false, Simulatable: true},
@@ -102,6 +104,9 @@ type Config struct {
 	// pkg/agent/tool/jira). Live-only, like GitHub: nil/empty means jira_search
 	// scenarios cannot run live.
 	JiraTools []gollem.Tool
+	// Google is the Google Workspace read client. Live-only, like GitHub: nil
+	// means google_workspace scenarios cannot run live.
+	Google googletool.Client
 	// SlackToolLimits bounds what a Slack read tool's result may inject into the
 	// model context, so a scenario runs against the same bounds serve applies.
 	SlackToolLimits slacktool.Limits
@@ -222,6 +227,7 @@ func runOne(ctx context.Context, sc *scenario.Scenario, registry *driver.Registr
 		GitHub:          cfg.GitHub,
 		WebFetch:        cfg.WebFetch,
 		JiraTools:       cfg.JiraTools,
+		Google:          cfg.Google,
 		SlackToolLimits: cfg.SlackToolLimits,
 	})
 	if err != nil {

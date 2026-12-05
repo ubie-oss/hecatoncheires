@@ -62,6 +62,8 @@ The `serve` command (alias: `s`) starts the HTTP server.
 | `--github-app-id` | `HECATONCHEIRES_GITHUB_APP_ID` | - | No | GitHub App ID for GitHub Source integration |
 | `--github-app-installation-id` | `HECATONCHEIRES_GITHUB_APP_INSTALLATION_ID` | - | No | GitHub App Installation ID |
 | `--github-app-private-key` | `HECATONCHEIRES_GITHUB_APP_PRIVATE_KEY` | - | No | GitHub App private key (PEM string or file path) |
+| `--google-workspace-enabled` | `HECATONCHEIRES_GOOGLE_WORKSPACE_ENABLED` | `false` | No | Enable the read-only `google__*` agent tools (Google Docs / Sheets / Slides). Authenticates with Application Default Credentials and reads only the files shared with that account. See [Integrations → Google Workspace](integrations/google.md) |
+| `--google-workspace-max-size` | `HECATONCHEIRES_GOOGLE_WORKSPACE_MAX_SIZE` | `262144` | No | Maximum size in bytes of the text one `google__*` tool call returns to the agent (excess is truncated; a sheet is cut on a row boundary) |
 | `--webfetch-enabled` | `HECATONCHEIRES_WEBFETCH_ENABLED` | `true` | No | Enable the agent `webfetch` tool. Built only when an LLM client is also configured (the LLM screens fetched content for indirect prompt injection). Connections to non-public IPs are blocked (SSRF guard) |
 | `--webfetch-timeout` | `HECATONCHEIRES_WEBFETCH_TIMEOUT` | `10` | No | `webfetch` HTTP request timeout in seconds |
 | `--webfetch-max-size` | `HECATONCHEIRES_WEBFETCH_MAX_SIZE` | `262144` | No | `webfetch` maximum response body size in bytes (excess is truncated). Default 256 KiB keeps a single fetch within model context / cost limits. Does not apply to a PDF response — see the next row |
@@ -366,6 +368,10 @@ The `assist` command (alias: `a`) runs the AI assist agent for all open cases ac
 | `--embedding-gemini-location` | `HECATONCHEIRES_EMBEDDING_GEMINI_LOCATION` | `global` | No | Google Cloud location for the Gemini embedding client (e.g. `global`, `us-central1`) |
 | `--embedding-model` | `HECATONCHEIRES_EMBEDDING_MODEL` | `gemini-embedding-2` | No | Gemini embedding model name |
 
+`assist` also accepts the Google Workspace flags (`--google-workspace-*`)
+documented under [`serve`](#serve); when enabled, the assist agent gets the
+`google__*` read tools.
+
 `assist` also accepts every `--agent-*` flag listed under [`serve`](#serve); they
 bound the assist agent's run the same way. See [Agent runtime budgets](#agent-runtime-budgets).
 
@@ -609,7 +615,8 @@ The dispatched runs execute on the same agent runtime `serve` uses, and the swee
 | `--embedding-gemini-project-id` | `HECATONCHEIRES_EMBEDDING_GEMINI_PROJECT_ID` | - | Cond. | Required whenever an LLM provider is configured (same rule as `serve`). The knowledge tools' similarity search runs on this embedder |
 
 `tick` also accepts every `--agent-*` flag listed under [`serve`](#serve), plus the
-Jira (`--jira-*`), WebFetch (`--webfetch-*`) and Slack tool
+Jira (`--jira-*`), Google Workspace (`--google-workspace-*`), WebFetch
+(`--webfetch-*`) and Slack tool
 (`--slack-tool-max-*`) flags documented there. See
 [Agent runtime budgets](#agent-runtime-budgets) and
 [Slack agent tool limits](#slack-agent-tool-limits). Set the Slack tool limits to
@@ -695,5 +702,5 @@ hecatoncheires export \
 - [export.md](./export.md) — BigQuery export: `[export]` config, exported schema, full-refresh semantics, IAM.
 - [deployment.md](./deployment.md) — deployment topology and runtime requirements.
 - [operations.md](./operations.md) — operational runbooks for `migrate`, `diagnosis`, and `tick`, plus Sentry / observability.
-- [integrations/](./integrations/README.md) — Notion, GitHub, and Jira integrations.
+- [integrations/](./integrations/README.md) — Notion, GitHub, Jira, and Google Workspace integrations.
 - [slack.md](./slack.md) — Slack app setup and OAuth scopes.

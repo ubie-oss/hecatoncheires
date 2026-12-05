@@ -8,9 +8,9 @@ a prompt must be one that is actually wired into that prompt's context;
 naming a tool the context does not expose silently does nothing.
 
 > Quick map for prompt authors:
-> - **Naming a tool in a Job prompt?** Read [Tools available by context](#tools-available-by-context) — Jobs get the Slack read tools (`slack__search_messages` / `slack__get_messages`), Notion (`notion__*`), and Jira (`jira_*`), but a *narrower* write palette than the interactive mention agent and still **no GitHub** read tools.
+> - **Naming a tool in a Job prompt?** Read [Tools available by context](#tools-available-by-context) — Jobs get the Slack read tools (`slack__search_messages` / `slack__get_messages`), Notion (`notion__*`), Jira (`jira_*`), and Google Workspace (`google__*`), but a *narrower* write palette than the interactive mention agent and still **no GitHub** read tools.
 > - **Wondering whether a Job may close / delete / post anywhere?** Read [Guardrails](#guardrails).
-> - **Wiring an external integration (Notion / GitHub / Jira) on / off?** See [Integrations](integrations/README.md); the tools light up automatically when the service is configured.
+> - **Wiring an external integration (Notion / GitHub / Jira / Google Workspace) on / off?** See [Integrations](integrations/README.md); the tools light up automatically when the service is configured.
 
 The names below are exactly what the LLM sees (e.g. `case__update_case`). They
 are grouped by the package that defines them under `pkg/agent/tool/`.
@@ -266,6 +266,31 @@ interactive/investigation only.
 | `jira_search_issues` | R | Search issues with JQL; a `project` argument is spliced into the JQL via AND. Returns key, summary, status, type, assignee, priority, updated time. |
 | `jira_get_issues` | R | Fetch one or more issues by key/id in a single batch (up to 100); descriptions and optional comments are rendered to Markdown. |
 
+### Google Workspace tools (`google`)
+
+Read-only access to Google Docs, Sheets and Slides files
+(`pkg/agent/tool/google`). Wired when `--google-workspace-enabled`
+(`HECATONCHEIRES_GOOGLE_WORKSPACE_ENABLED`) is set; the tools authenticate with
+Application Default Credentials and read only the files shared with that
+account. See [Integrations → Google Workspace](integrations/google.md).
+Available in every context, including Jobs.
+
+Each tool takes a `file` argument: the file's URL or its bare file ID. There is
+no search tool, so a prompt that wants a file read must give the agent its URL.
+File contents are returned as-is, without the prompt-injection screening
+`webfetch` applies.
+
+| Tool | R/W | Purpose |
+|------|-----|---------|
+| `google__get_document` | R | Read a Google Docs document as Markdown, with title and last modified time. Embedded images are omitted. `truncated` is true when the body was cut at `--google-workspace-max-size`. |
+| `google__get_spreadsheet` | R | List a spreadsheet's sheets (tabs) and read one sheet's cell values as CSV, as displayed. Reads the tab the URL's `gid` points at, or the first; optional `sheet` (a title from the returned `sheets`) selects another tab and optional `range` (A1 notation without the sheet name) a part of it. Cut on a row boundary at the size limit, with `rows_returned` and `truncated`. |
+| `google__get_presentation` | R | Read the text on the slides of a Google Slides presentation as plain text, in slide order. Images, charts and speaker notes are not included. |
+
+A file the account cannot see, a file of the wrong kind for the tool, and an
+argument that is not a Google file URL or ID are logged at `INFO` and **not**
+reported to Sentry: the file was chosen by the model or pasted by a user, so
+none of them is an operator's defect.
+
 ### Web fetch tool (`webfetch`)
 
 | Tool | R/W | Purpose | Notes |
@@ -321,6 +346,7 @@ the mention agent close a case?" (yes — see [Guardrails](#guardrails)).
 | `notion__*` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `github__*` | ✓ | ✓ | — | — | ✓ | ✓ |
 | `jira_*` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `google__*` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `webfetch` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `knowledge__*` (incl. tag CRUD) | ✓ (write if case is non-private) | — | ✓ (write if case is non-private) | ✓ (write if case is non-private) | read-only | read-only |
 | `memo__*` | ✓ (if memos enabled) | — | ✓ (if memos enabled) | ✓ (if memos enabled) | ✓ (if memos enabled; mention turns only, the planner reads, its tasks write) | — |
@@ -337,13 +363,14 @@ Notes:
   the mention agent it gets `slack__post_message` as a tool it may call at will.
   It has no case-editing, memo, or knowledge tools. A ✓ above still requires the
   integration to be wired, and the `assist` command wires only the Slack **bot**
-  token today — so Notion / GitHub / Jira / web fetch and the User-token Slack
+  token and, with `--google-workspace-enabled`, the Google Workspace tools today
+  — so Notion / GitHub / Jira / web fetch and the User-token Slack
   search resolve to nothing there in practice. (Source of truth:
   `agent.KnownToolSetIDsAssist`.)
 - **Jobs** (`[[job]]`, both `simple` and `planexec` strategy) run **unattended**.
   They get case + action writes, knowledge, memo, web fetch, the Slack read
   tools (`slack__search_messages` / `slack__get_messages`), Notion read tools,
-  Jira read tools, and a single channel-pinned Slack *post* tool — but a
+  Jira read tools, Google Workspace read tools, and a single channel-pinned Slack *post* tool — but a
   narrower *write* palette than the mention agent (no archive / delete-step)
   and **no GitHub** read tools. Jira is the one integration wired into Jobs
   that GitHub is not: it carries no repository-scoped write surface to worry
@@ -412,5 +439,5 @@ restricted action, that is a change to the binary, not to a prompt.
 
 - [Configuration → Job Definitions](configuration.md#job-definitions-job) — the `[[job]]` schema, scheduling, and execution strategy.
 - [Operations → Agent Jobs operations](operations.md#agent-jobs-operations) — the runtime behaviour (triggers, concurrency, run log).
-- [Integrations](integrations/README.md) — turning the Notion, GitHub, and Jira tools on.
+- [Integrations](integrations/README.md) — turning the Notion, GitHub, Jira, and Google Workspace tools on.
 - [Concepts](concepts.md) — the vocabulary (Case, Action, Workspace, Job).

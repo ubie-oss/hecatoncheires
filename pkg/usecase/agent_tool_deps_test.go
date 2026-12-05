@@ -30,7 +30,7 @@ type stubSlackService struct{ slacksvc.Service }
 var knownToolDepFields = []string{
 	"Repo", "Registry",
 	"SlackBot", "SlackSearch", "SlackRetriever", "SlackPoster", "SlackLimits",
-	"NotionClient", "GitHubClient", "WebFetchClient", "JiraTools",
+	"NotionClient", "GoogleClient", "GitHubClient", "WebFetchClient", "JiraTools",
 	"ActionUC", "ActionStepUC", "CaseUC", "CaseRefUC",
 	"CaseMultiUC", "CaseMultiActionUC", "MemoUC",
 	"KnowledgeAccessor", "KnowledgeMutator",

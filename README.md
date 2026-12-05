@@ -23,7 +23,7 @@ fields you define in a TOML file. Every Case is tied to Slack, either as its own
 channel or as a thread in a monitored channel, so the discussion stays where
 your team already works. An AI agent answers mentions in those conversations:
 it drafts new Cases, updates existing ones, and investigates using Slack,
-Notion, GitHub, Jira, and the web. The same data is available through a Web UI
+Notion, GitHub, Jira, Google Workspace files, and the web. The same data is available through a Web UI
 and a GraphQL API.
 
 ## Features
@@ -39,11 +39,12 @@ and a GraphQL API.
 
   ![The bot asking a teammate in a Slack thread](docs/images/slack-thread.png)
 
-- **AI agent with tools** — the agent reads Slack, Notion, GitHub, Jira, the
-  web, and the workspace's Knowledge while it works on a Case. See
+- **AI agent with tools** — the agent reads Slack, Notion, GitHub, Jira,
+  Google Docs / Sheets / Slides, the web, and the workspace's Knowledge while it works on a Case. See
   [Agent Tools](docs/agent_tools.md).
 - **Integrations** — connect [Notion](docs/integrations/notion.md),
-  [GitHub](docs/integrations/github.md), and [Jira](docs/integrations/jira.md);
+  [GitHub](docs/integrations/github.md), [Jira](docs/integrations/jira.md), and
+  [Google Workspace](docs/integrations/google.md);
   each one is optional.
 - **Agent Jobs** — run an agent on a schedule or when a Case is created or
   closed. See
@@ -134,7 +135,7 @@ and configuring Firestore, Cloud Storage, the LLM, and Slack.
 | [Configuration](docs/configuration.md) | `config.toml` complete reference |
 | [CLI Reference](docs/cli.md) | Subcommands, flags, and environment variables |
 | [Slack Integration](docs/slack.md) | Slack App setup (OAuth, Events, Interactivity, Slash) |
-| [Integrations](docs/integrations/README.md) | Notion, GitHub, and Jira |
+| [Integrations](docs/integrations/README.md) | Notion, GitHub, Jira, and Google Workspace |
 | [Agent Tools](docs/agent_tools.md) | Tools the AI agent can call, and where each is available |
 | [User Guide](docs/user_guide.md) | End-user workflows in Slack and the Web UI |
 | [Operations](docs/operations.md) | Observability, runbook, backup |

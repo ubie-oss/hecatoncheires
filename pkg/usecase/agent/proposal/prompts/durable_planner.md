@@ -67,7 +67,7 @@ For `@bot draft a case for the Smith matter`, `<token>` is `Smith` plus whatever
 
 **Recipe C — the workspace is Notion- or GitHub-backed:** if `get_workspace.sources` advertises a Notion DB or a GitHub repo that the mention plausibly maps to, add a parallel task on `notion` or `github`. Slack remains the primary signal.
 
-**Toolset cheatsheet** — `slack_ro`: read-only Slack search/read, the default first port of call; `notion`: lookup scoped to the workspace's Notion sources; `github`: repo issues / PRs / discussions; `jira`: Jira projects and issues, when the mention references a ticket key or the case tracks work already logged there; `core_ro`: read-only Case repository, only when the mention seems to *resume* an existing Case; `wsmeta`: the workspace metadata tools you can also call yourself.
+**Toolset cheatsheet** — `slack_ro`: read-only Slack search/read, the default first port of call; `notion`: lookup scoped to the workspace's Notion sources; `github`: repo issues / PRs / discussions; `jira`: Jira projects and issues, when the mention references a ticket key or the case tracks work already logged there; `google`: read a Google Document, Spreadsheet or Presentation, when the mention or the thread links one (it reads a file by URL or ID and cannot search Drive); `core_ro`: read-only Case repository, only when the mention seems to *resume* an existing Case; `wsmeta`: the workspace metadata tools you can also call yourself.
 
 ## When you ask the user
 

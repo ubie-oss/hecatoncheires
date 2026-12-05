@@ -7,6 +7,7 @@ import (
 	"github.com/urfave/cli/v3"
 
 	agentkernel "github.com/m-mizutani/hecatoncheires/pkg/agent/kernel"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
 	slacktool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/slack"
 	"github.com/m-mizutani/hecatoncheires/pkg/cli/config"
@@ -43,11 +44,12 @@ type JobReadToolDepsForTest struct {
 	Search    slacktool.SearchService
 	Retriever slacktool.MessageRetriever
 	Notion    notiontool.Client
+	Google    googletool.Client
 	Jira      []gollem.Tool
 }
 
 // BuildJobToolsWithReadDepsForTest exposes buildJobTools with the read-only
-// Slack / Notion / Jira dependencies populated, so tests can assert that
+// Slack / Notion / Google / Jira dependencies populated, so tests can assert that
 // those tools are wired in (and omitted when their deps are nil/empty)
 // across both workspace modes. Only construction is exercised; the deps'
 // methods are never called.
@@ -57,6 +59,7 @@ func BuildJobToolsWithReadDepsForTest(deps JobReadToolDepsForTest, c *model.Case
 		SlackSearch:    deps.Search,
 		SlackRetriever: deps.Retriever,
 		NotionTool:     deps.Notion,
+		GoogleTool:     deps.Google,
 		JiraTools:      deps.Jira,
 	}, jobToolAdapters{}, c, ws)
 }

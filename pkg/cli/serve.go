@@ -203,6 +203,7 @@ func cmdServe() *cli.Command {
 	var dashboardStaleThreshold time.Duration
 	var githubCfg config.GitHub
 	var jiraCfg config.Jira
+	var googleCfg config.GoogleWorkspace
 	var webfetchCfg config.WebFetch
 	var storageCfg config.Storage
 	var sentryCfg config.Sentry
@@ -270,6 +271,7 @@ func cmdServe() *cli.Command {
 	flags = append(flags, homeMsgCfg.Flags()...)
 	flags = append(flags, githubCfg.Flags()...)
 	flags = append(flags, jiraCfg.Flags()...)
+	flags = append(flags, googleCfg.Flags()...)
 	flags = append(flags, webfetchCfg.Flags()...)
 	flags = append(flags, storageCfg.Flags()...)
 	flags = append(flags, sentryCfg.Flags()...)
@@ -523,6 +525,20 @@ func cmdServe() *cli.Command {
 				logging.Default().Info("Jira not configured, Jira agent tools will be disabled")
 			}
 
+			// Initialize the Google Workspace agent tools if enabled. They
+			// authenticate with Application Default Credentials and read only
+			// the files shared with that account.
+			googleToolClient, err := googleCfg.Configure(ctx)
+			if err != nil {
+				return goerr.Wrap(err, "failed to initialize Google Workspace tools")
+			}
+			if googleToolClient != nil {
+				ucOpts = append(ucOpts, usecase.WithGoogleToolClient(googleToolClient))
+				logging.Default().Info("Google Workspace tools enabled", logAttrsToArgs(googleCfg.LogAttrs())...)
+			} else {
+				logging.Default().Info("Google Workspace tools not enabled, Google agent tools will be disabled")
+			}
+
 			// Enable the agent webfetch tool. It is built only when an LLM
 			// client is also configured (injection screening is mandatory).
 			if webfetchCfg.IsEnabled() {
@@ -720,6 +736,7 @@ func cmdServe() *cli.Command {
 				SlackRetriever: uc.SlackMessageRetriever(),
 				SlackLimits:    uc.SlackToolLimits(),
 				NotionTool:     uc.NotionToolClient(),
+				GoogleTool:     uc.GoogleToolClient(),
 				JiraTools:      jiraTools,
 				HistoryRepo:    agentHistoryRepo,
 				TraceRepo:      agentTraceRepo,

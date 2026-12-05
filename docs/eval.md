@@ -235,6 +235,7 @@ from the eval job tool set — action creation is the primary observable.)
 | `notion_search` | sim + live | One key covers all four Notion tools: `notion__search`, `notion__get_page`, `notion__get_database` and `notion__search_database`. |
 | `github_search` | **live-only** | simulating it needs a production interface extraction, deferred |
 | `jira_search` | **live-only** | wraps the external gollem-dev/tools/jira ToolSet, which has no simulatable interface seam either |
+| `google_workspace` | **live-only** | One key covers `google__get_document`, `google__get_spreadsheet` and `google__get_presentation`. Needs `--google-workspace-enabled` and Application Default Credentials; reads real files |
 | `webfetch` | **live-only** | real HTTP GET + LLM injection screening; the eval LLM does the screening |
 | `knowledge__create_tag` | sim | Create a knowledge tag; must call `knowledge__list_tags` first to avoid duplicates. Returns the new tag id. |
 | `knowledge__update_tag` | sim | Rename an existing knowledge tag by id. |

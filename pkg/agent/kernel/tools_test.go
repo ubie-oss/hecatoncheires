@@ -866,6 +866,7 @@ func TestToolSetProbeDropsUnconfiguredToolSets(t *testing.T) {
 	gt.Bool(t, slices.Contains(got, agent.ToolSetCaseWrite)).True()
 	gt.Bool(t, slices.Contains(got, agent.ToolSetNotion)).False()
 	gt.Bool(t, slices.Contains(got, agent.ToolSetJira)).False()
+	gt.Bool(t, slices.Contains(got, agent.ToolSetGoogle)).False()
 	gt.Bool(t, slices.Contains(got, agent.ToolSetWebFetch)).False()
 }
 

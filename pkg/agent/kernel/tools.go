@@ -12,6 +12,7 @@ import (
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casewriter"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/core"
 	githubtool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/github"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	knowledgetool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/knowledge"
 	memotool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/memo"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
@@ -48,6 +49,7 @@ type ToolDeps struct {
 	// model context. The zero value leaves both bounds disabled.
 	SlackLimits    slacktool.Limits
 	NotionClient   notiontool.Client
+	GoogleClient   googletool.Client
 	GitHubClient   *githubtool.Client
 	WebFetchClient *webfetch.Client
 
@@ -286,6 +288,7 @@ func buildToolSetDeps(d ToolDeps, sc Scope, entry *model.WorkspaceEntry, target 
 			Limits:    d.SlackLimits,
 		},
 		Notion:   notiontool.Deps{Client: d.NotionClient},
+		Google:   googletool.Deps{Client: d.GoogleClient},
 		GitHub:   d.GitHubClient,
 		WebFetch: d.WebFetchClient,
 		Jira:     d.JiraTools,

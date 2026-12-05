@@ -33,6 +33,7 @@ func (uc *UseCases) AgentToolDeps() agentkernel.ToolDeps {
 		SlackRetriever:    uc.slackRetriever,
 		SlackLimits:       uc.slackToolLimits,
 		NotionClient:      uc.notionTool,
+		GoogleClient:      uc.googleTool,
 		GitHubClient:      uc.githubClient,
 		WebFetchClient:    uc.webfetchClient,
 		JiraTools:         uc.jiraTools,

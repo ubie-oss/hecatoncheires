@@ -10,6 +10,7 @@ import (
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casewriter"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/core"
 	githubtool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/github"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	knowledgetool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/knowledge"
 	memotool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/memo"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
@@ -29,6 +30,10 @@ const (
 	ToolSetGitHub   = "github"
 	ToolSetWebFetch = "webfetch"
 	ToolSetJira     = "jira"
+	// ToolSetGoogle is the read-only Google Workspace set (google__get_document
+	// / google__get_spreadsheet / google__get_presentation). It reads only the
+	// files shared with the account the deployment authenticates as.
+	ToolSetGoogle = "google"
 	// ToolSetCore is the FULL action toolset (create / update / archive), as
 	// opposed to the read-only core_ro handed to investigation sub-agents. The
 	// channel-mode case agent and the thread-mode mention agent ask for it.
@@ -97,6 +102,7 @@ var KnownToolSetIDs = []string{
 	ToolSetGitHub,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 }
 
 // KnownToolSetIDsNoCore is KnownToolSetIDs without the core (action) toolset.
@@ -110,6 +116,7 @@ var KnownToolSetIDsNoCore = []string{
 	ToolSetGitHub,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 }
 
 // KnownToolSetIDsThreadWrite is KnownToolSetIDsNoCore plus the case writer
@@ -138,6 +145,7 @@ var KnownToolSetIDsWorkspaceChannel = []string{
 	ToolSetGitHub,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 }
 
 // KnownToolSetIDsCaseChannel is the full palette of the channel-mode case
@@ -152,6 +160,7 @@ var KnownToolSetIDsCaseChannel = []string{
 	ToolSetGitHub,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 	ToolSetCaseWrite,
 	ToolSetMemo,
 	ToolSetKnowledge,
@@ -168,6 +177,7 @@ var KnownToolSetIDsAssist = []string{
 	ToolSetGitHub,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 }
 
 // KnownToolSetIDsJob is the palette of an unattended Job run. It matches what
@@ -191,6 +201,7 @@ var KnownToolSetIDsJob = []string{
 	ToolSetNotion,
 	ToolSetWebFetch,
 	ToolSetJira,
+	ToolSetGoogle,
 	ToolSetMemo,
 	ToolSetKnowledge,
 }
@@ -224,6 +235,7 @@ var readOnlyToolSetIDs = map[string]string{
 	ToolSetGitHub:      ToolSetGitHub,
 	ToolSetWebFetch:    ToolSetWebFetch,
 	ToolSetJira:        ToolSetJira,
+	ToolSetGoogle:      ToolSetGoogle,
 	ToolSetWSMeta:      ToolSetWSMeta,
 	ToolSetSlackPost:   "",
 	ToolSetCaseWrite:   "",
@@ -292,6 +304,9 @@ type ToolSetResolver struct {
 	// from a client here: it is handed in pre-expanded via ToolSetDeps.Jira
 	// because gollem has no exported ToolSet-to-[]Tool helper.
 	jira []gollem.Tool
+	// google is the read-only Google Workspace tool set. Empty unless
+	// ToolSetDeps.Google carries a client.
+	google []gollem.Tool
 	// caseWrite is the single-case writer tool set (case_write). Unlike
 	// knowledge it is NOT always included: a sub-agent gets it only when the
 	// planner requested ToolSetCaseWrite for that task. Empty unless
@@ -332,6 +347,10 @@ type ToolSetDeps struct {
 	// pkg/agent/tool/jira). nil/empty means Jira is not configured, so the
 	// "jira" ToolSet ID resolves to nothing.
 	Jira []gollem.Tool
+
+	// Google backs the read-only Google Workspace tools. A nil Client means
+	// the tools are not enabled, so the "google" ToolSet ID resolves to nothing.
+	Google googletool.Deps
 
 	// SlackPost backs the slack_post toolset. Built when a poster and a channel
 	// are both known; a zero value leaves the toolset empty so requesting the id
@@ -484,6 +503,7 @@ func NewToolSetResolver(d ToolSetDeps) *ToolSetResolver {
 		github:         githubtool.New(d.GitHub),
 		webfetch:       webfetch.New(d.WebFetch),
 		jira:           d.Jira,
+		google:         googletool.New(d.Google),
 		caseWrite:      caseWrite,
 		knowledge:      knowledge,
 		caseMulti:      caseMulti,
@@ -605,6 +625,8 @@ func (r *ToolSetResolver) setFor(id string) []gollem.Tool {
 		return r.webfetch
 	case ToolSetJira:
 		return r.jira
+	case ToolSetGoogle:
+		return r.google
 	case ToolSetCaseWrite:
 		return r.caseWrite
 	case ToolSetCaseMulti:

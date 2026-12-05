@@ -33,11 +33,12 @@ import (
 
 // Tool names usable in a scenario [tools.*] table that map to simulated clients.
 const (
-	ToolSlackSearch  = "slack_search"
-	ToolNotionSearch = "notion_search"
-	ToolGitHubSearch = "github_search"
-	ToolJiraSearch   = "jira_search"
-	ToolWebFetch     = "webfetch"
+	ToolSlackSearch     = "slack_search"
+	ToolNotionSearch    = "notion_search"
+	ToolGitHubSearch    = "github_search"
+	ToolJiraSearch      = "jira_search"
+	ToolGoogleWorkspace = "google_workspace"
+	ToolWebFetch        = "webfetch"
 
 	// Knowledge tag management tools (in-process, simulatable).
 	ToolKnowledgeCreateTag = "knowledge__create_tag"
@@ -59,8 +60,8 @@ const (
 )
 
 // SimulatableTools is the catalog of tool names the harness can simulate.
-// github_search and jira_search are intentionally absent: both are live-only
-// in v1.
+// github_search, jira_search and google_workspace are intentionally absent:
+// all three are live-only in v1.
 func SimulatableTools() []string {
 	return []string{ToolSlackSearch, ToolNotionSearch}
 }

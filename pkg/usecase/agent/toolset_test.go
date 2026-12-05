@@ -14,6 +14,7 @@ import (
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casemulti"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/casewriter"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/core"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	knowledgetool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/knowledge"
 	memotool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/memo"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
@@ -101,6 +102,7 @@ func TestKnownToolSetIDsNoCore(t *testing.T) {
 			agent.ToolSetGitHub,
 			agent.ToolSetWebFetch,
 			agent.ToolSetJira,
+			agent.ToolSetGoogle,
 		}
 		gt.Array(t, agent.KnownToolSetIDsNoCore).Equal(want)
 	})
@@ -282,6 +284,35 @@ func TestToolSetResolver_ResolveJira(t *testing.T) {
 		tools := r.Resolve([]string{agent.ToolSetCoreRO, agent.ToolSetJira})
 		// core_ro (2) + jira (3).
 		gt.Array(t, tools).Length(5)
+	})
+}
+
+// stubGoogleClient satisfies googletool.Client for resolver tests. The resolver
+// only builds the tools; it never calls the client.
+type stubGoogleClient struct{ googletool.Client }
+
+func TestToolSetResolver_ResolveGoogle(t *testing.T) {
+	t.Run("google ID resolves to the three read tools", func(t *testing.T) {
+		r := agent.NewToolSetResolver(agent.ToolSetDeps{
+			Google: googletool.Deps{Client: &stubGoogleClient{}},
+		})
+		tools := r.Resolve([]string{agent.ToolSetGoogle})
+		gt.Array(t, tools).Length(3).Required()
+		gt.String(t, tools[0].Spec().Name).Equal("google__get_document")
+		gt.String(t, tools[1].Spec().Name).Equal("google__get_spreadsheet")
+		gt.String(t, tools[2].Spec().Name).Equal("google__get_presentation")
+	})
+
+	t.Run("not requested means not included", func(t *testing.T) {
+		r := agent.NewToolSetResolver(agent.ToolSetDeps{
+			Google: googletool.Deps{Client: &stubGoogleClient{}},
+		})
+		gt.Array(t, r.Resolve([]string{agent.ToolSetSlackRO})).Length(0)
+	})
+
+	t.Run("nil client yields no tools even when requested", func(t *testing.T) {
+		r := agent.NewToolSetResolver(agent.ToolSetDeps{})
+		gt.Array(t, r.Resolve([]string{agent.ToolSetGoogle})).Length(0)
 	})
 }
 
@@ -550,6 +581,7 @@ func TestKnownToolSetIDsCaseChannel(t *testing.T) {
 		agent.ToolSetGitHub,
 		agent.ToolSetWebFetch,
 		agent.ToolSetJira,
+		agent.ToolSetGoogle,
 		agent.ToolSetCaseWrite,
 		agent.ToolSetMemo,
 		agent.ToolSetKnowledge,
@@ -566,6 +598,7 @@ var allToolSetIDs = []string{
 	agent.ToolSetGitHub,
 	agent.ToolSetWebFetch,
 	agent.ToolSetJira,
+	agent.ToolSetGoogle,
 	agent.ToolSetCore,
 	agent.ToolSetMemo,
 	agent.ToolSetKnowledge,
@@ -596,8 +629,8 @@ func TestReadOnlyToolSetIDs(t *testing.T) {
 		{"case_multi reads stay", []string{agent.ToolSetCaseMultiRO}, []string{agent.ToolSetCaseMultiRO}},
 		{
 			"read-only integrations stay",
-			[]string{agent.ToolSetNotion, agent.ToolSetGitHub, agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetWSMeta},
-			[]string{agent.ToolSetNotion, agent.ToolSetGitHub, agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetWSMeta},
+			[]string{agent.ToolSetNotion, agent.ToolSetGitHub, agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetGoogle, agent.ToolSetWSMeta},
+			[]string{agent.ToolSetNotion, agent.ToolSetGitHub, agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetGoogle, agent.ToolSetWSMeta},
 		},
 		{"write-only sets are dropped", []string{agent.ToolSetSlackPost, agent.ToolSetCaseWrite}, []string{}},
 		{"knowledge is dropped", []string{agent.ToolSetKnowledge}, []string{}},
@@ -606,7 +639,7 @@ func TestReadOnlyToolSetIDs(t *testing.T) {
 			agent.KnownToolSetIDsJob,
 			[]string{
 				agent.ToolSetCoreRO, agent.ToolSetSlackRO, agent.ToolSetNotion,
-				agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetMemoRO,
+				agent.ToolSetWebFetch, agent.ToolSetJira, agent.ToolSetGoogle, agent.ToolSetMemoRO,
 			},
 		},
 	}

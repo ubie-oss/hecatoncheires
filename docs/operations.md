@@ -333,7 +333,7 @@ exits when the sweep and every dispatched Job goroutine finish.
 **Give it the same integration configuration as `serve`.** The sweep does
 not hand the runs to a `serve` instance — it executes them itself, so
 every client the Job agent's tools are built from comes from *this*
-process: Slack, Notion, Jira, WebFetch, the embedder, and the base URL
+process: Slack, Notion, Jira, Google Workspace, WebFetch, the embedder, and the base URL
 its Slack messages link back to.
 
 An integration left unconfigured is not advertised to the planner: each

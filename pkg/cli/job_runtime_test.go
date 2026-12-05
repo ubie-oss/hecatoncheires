@@ -11,6 +11,7 @@ import (
 
 	urfavecli "github.com/urfave/cli/v3"
 
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
 	slacktool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/slack"
 	"github.com/m-mizutani/hecatoncheires/pkg/cli"
@@ -30,6 +31,7 @@ type fakeJobBot struct{ slacksvc.Service }
 type fakeJobSearch struct{ slacktool.SearchService }
 type fakeJobRetriever struct{ slacktool.MessageRetriever }
 type fakeJobNotion struct{ notiontool.Client }
+type fakeJobGoogle struct{ googletool.Client }
 
 // fakeJiraTool is a minimal gollem.Tool stand-in used to populate
 // JobReadToolDepsForTest.Jira without depending on the external jira module.
@@ -154,7 +156,7 @@ func hasCaseTool(tools []gollem.Tool) bool {
 	return false
 }
 
-// readToolNames are the read-only Slack / Notion / Jira tools the Job agent
+// readToolNames are the read-only Slack / Notion / Google / Jira tools the Job agent
 // uses to read its case thread and corroborate findings.
 var readToolNames = []string{
 	"slack__get_messages",
@@ -162,6 +164,9 @@ var readToolNames = []string{
 	"notion__search",
 	"notion__get_page",
 	"notion__get_database",
+	"google__get_document",
+	"google__get_spreadsheet",
+	"google__get_presentation",
 	"jira_list_projects",
 	"jira_search_issues",
 	"jira_get_issues",
@@ -173,6 +178,7 @@ func TestBuildJobTools_ReadToolsWiredInBothModes(t *testing.T) {
 		Search:    &fakeJobSearch{},
 		Retriever: &fakeJobRetriever{},
 		Notion:    &fakeJobNotion{},
+		Google:    &fakeJobGoogle{},
 		Jira:      fakeJiraTools(),
 	}
 
@@ -334,6 +340,7 @@ func TestTickIntegrationConfigs_Validate(t *testing.T) {
 			Slack:     &config.Slack{},
 			SlackTool: &config.SlackTool{},
 			Jira:      &config.Jira{},
+			Google:    &config.GoogleWorkspace{},
 			WebFetch:  &config.WebFetch{},
 		}
 	}
@@ -343,6 +350,7 @@ func TestTickIntegrationConfigs_Validate(t *testing.T) {
 		"slack":      func(c *cli.TickIntegrationConfigsForTest) { c.Slack = nil },
 		"slack tool": func(c *cli.TickIntegrationConfigsForTest) { c.SlackTool = nil },
 		"jira":       func(c *cli.TickIntegrationConfigsForTest) { c.Jira = nil },
+		"google":     func(c *cli.TickIntegrationConfigsForTest) { c.Google = nil },
 		"webfetch":   func(c *cli.TickIntegrationConfigsForTest) { c.WebFetch = nil },
 	}
 	for name, drop := range testCases {
@@ -362,6 +370,7 @@ func TestConfigureTickIntegrations_UnconfiguredLeavesClientsNil(t *testing.T) {
 		context.Background(), cli.TickIntegrationConfigsForTest{
 			Slack:     &config.Slack{},
 			Jira:      &config.Jira{},
+			Google:    &config.GoogleWorkspace{},
 			WebFetch:  &config.WebFetch{},
 			SlackTool: &config.SlackTool{},
 			BaseURL:   "https://hecatoncheires.example.com",
@@ -375,6 +384,7 @@ func TestConfigureTickIntegrations_UnconfiguredLeavesClientsNil(t *testing.T) {
 	gt.Value(t, uc.SlackSearchService()).Nil()
 	gt.Value(t, uc.SlackMessageRetriever()).Nil()
 	gt.Value(t, uc.NotionToolClient()).Nil()
+	gt.Value(t, uc.GoogleToolClient()).Nil()
 	gt.Value(t, uc.GitHubToolClient()).Nil()
 	gt.Value(t, uc.WebFetchClient()).Nil()
 	gt.String(t, uc.Case.CaseURL("ws-1", 7)).Equal("https://hecatoncheires.example.com/ws/ws-1/cases/7")
@@ -389,6 +399,7 @@ func TestConfigureTickIntegrations_SlackBotTokenWiresTheService(t *testing.T) {
 		context.Background(), cli.TickIntegrationConfigsForTest{
 			Slack:     slackCfg,
 			Jira:      &config.Jira{},
+			Google:    &config.GoogleWorkspace{},
 			WebFetch:  &config.WebFetch{},
 			SlackTool: &config.SlackTool{},
 		})
@@ -415,6 +426,7 @@ func TestConfigureTickIntegrations_UserTokenWiresTheReadClients(t *testing.T) {
 		context.Background(), cli.TickIntegrationConfigsForTest{
 			Slack:     slackCfg,
 			Jira:      &config.Jira{},
+			Google:    &config.GoogleWorkspace{},
 			WebFetch:  &config.WebFetch{},
 			SlackTool: &config.SlackTool{},
 		})
@@ -434,6 +446,7 @@ func TestConfigureTickIntegrations_NotionTokenWiresTheToolClient(t *testing.T) {
 			Slack:       &config.Slack{},
 			SlackTool:   &config.SlackTool{},
 			Jira:        &config.Jira{},
+			Google:      &config.GoogleWorkspace{},
 			WebFetch:    &config.WebFetch{},
 			NotionToken: "secret_test_token",
 		})

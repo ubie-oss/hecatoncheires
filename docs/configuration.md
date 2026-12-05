@@ -1084,6 +1084,7 @@ The AI agent will:
 | `notion__search`, `notion__get_page`, `notion__get_database`, `notion__search_database` | `HECATONCHEIRES_NOTION_API_TOKEN`. See [Integrations → Notion](integrations/notion.md). |
 | `github__*` | The `--github-app-*` flags. See [Integrations → GitHub](integrations/github.md). |
 | `jira_*` | The `--jira-*` flags (`HECATONCHEIRES_JIRA_BASE_URL` / `_EMAIL` / `_API_TOKEN`). See [Integrations → Jira](integrations/jira.md). |
+| `google__get_document`, `google__get_spreadsheet`, `google__get_presentation` | `--google-workspace-enabled` (`HECATONCHEIRES_GOOGLE_WORKSPACE_ENABLED`), with Application Default Credentials. See [Integrations → Google Workspace](integrations/google.md). |
 | `webfetch` | A configured web-fetch client. |
 | `knowledge__*` | Always (write is withheld on private cases). |
 | `memo__*` | A `[memo]` section with at least one memo field defined. |
@@ -2191,7 +2192,7 @@ four it came from.
 ## See Also
 
 - [CLI Flags & Environment Variables](cli.md) — server flags, environment variables, and the diagnosis command
-- [Integrations](integrations/README.md) — Notion, GitHub, and Jira
+- [Integrations](integrations/README.md) — Notion, GitHub, Jira, and Google Workspace
 - [Operations](operations.md) — observability (Sentry) and operational guidance
 - [Slack](slack.md) — Slack app setup, scopes, and authentication
 - [User Guide](user_guide.md) — drafts, import, action steps, case-draft, and agent Jobs usage

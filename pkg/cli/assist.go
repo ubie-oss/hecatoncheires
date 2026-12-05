@@ -27,6 +27,7 @@ func cmdAssist() *cli.Command {
 	var embCfg config.Embedding
 	var agentCfg config.Agent
 	var slackToolCfg config.SlackTool
+	var googleCfg config.GoogleWorkspace
 
 	flags := []cli.Flag{
 		&cli.StringFlag{
@@ -64,6 +65,7 @@ func cmdAssist() *cli.Command {
 	flags = append(flags, embCfg.Flags()...)
 	flags = append(flags, agentCfg.Flags()...)
 	flags = append(flags, slackToolCfg.Flags()...)
+	flags = append(flags, googleCfg.Flags()...)
 
 	return &cli.Command{
 		Name:    "assist",
@@ -122,6 +124,15 @@ func cmdAssist() *cli.Command {
 				return goerr.Wrap(err, "failed to initialize Slack service")
 			}
 
+			// Initialize the Google Workspace agent tools if enabled.
+			googleToolClient, err := googleCfg.Configure(ctx)
+			if err != nil {
+				return goerr.Wrap(err, "failed to initialize Google Workspace tools")
+			}
+			if googleToolClient != nil {
+				logging.Default().Info("Google Workspace tools enabled", logAttrsToArgs(googleCfg.LogAttrs())...)
+			}
+
 			uc := usecase.New(repo, registry,
 				usecase.WithLLMClient(llmClient),
 				usecase.WithEmbedClient(embedClient),
@@ -157,11 +168,14 @@ func cmdAssist() *cli.Command {
 				Agents:  agentRegistry,
 				// Only the clients this command actually wires. Assist has never
 				// had Notion / GitHub / Jira / WebFetch or the User-token Slack
-				// clients here, so the palette it resolves is unchanged.
+				// clients here. The Google Workspace client is the exception: it
+				// is nil unless --google-workspace-enabled is set, so the palette
+				// is unchanged for a deployment that does not opt in.
 				Tools: agentkernel.ToolDeps{
-					Repo:     repo,
-					Registry: registry,
-					SlackBot: slackSvc,
+					Repo:         repo,
+					Registry:     registry,
+					SlackBot:     slackSvc,
+					GoogleClient: googleToolClient,
 					// The Bot client alone binds slack__get_messages, so the
 					// assist agent reads Slack message text and needs the same
 					// bounds on it as every other host.

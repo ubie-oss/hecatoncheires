@@ -7,6 +7,7 @@ import (
 	"github.com/gollem-dev/gollem"
 	"github.com/gollem-dev/gollem/trace"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/github"
+	googletool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/google"
 	notiontool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/notion"
 	slacktool "github.com/m-mizutani/hecatoncheires/pkg/agent/tool/slack"
 	"github.com/m-mizutani/hecatoncheires/pkg/agent/tool/webfetch"
@@ -25,6 +26,7 @@ type UseCases struct {
 	workspaceGroups          *model.WorkspaceGroupRegistry
 	notion                   notion.Service
 	notionTool               notiontool.Client
+	googleTool               googletool.Client
 	slackService             slack.Service
 	slackAdminService        slack.AdminService
 	slackSearch              slacktool.SearchService
@@ -170,6 +172,15 @@ func WithSlackMessageRetriever(svc slacktool.MessageRetriever) Option {
 func WithSlackToolLimits(limits slacktool.Limits) Option {
 	return func(uc *UseCases) {
 		uc.slackToolLimits = limits
+	}
+}
+
+// WithGoogleToolClient configures the agent-tool Google Workspace client.
+// When set, the agent gains the google__get_document, google__get_spreadsheet
+// and google__get_presentation tools.
+func WithGoogleToolClient(c googletool.Client) Option {
+	return func(uc *UseCases) {
+		uc.googleTool = c
 	}
 }
 
@@ -436,6 +447,14 @@ func (uc *UseCases) SlackToolLimits() slacktool.Limits {
 // notion__search / notion__get_page / notion__get_database into the Job tool set.
 func (uc *UseCases) NotionToolClient() notiontool.Client {
 	return uc.notionTool
+}
+
+// GoogleToolClient returns the agent-tool Google Workspace client (nil when the
+// Google Workspace tools are not enabled). Exposed so the Job runtime wiring can
+// bind google__get_document / google__get_spreadsheet / google__get_presentation
+// into the Job tool set.
+func (uc *UseCases) GoogleToolClient() googletool.Client {
+	return uc.googleTool
 }
 
 // GitHubToolClient returns the agent-tool GitHub client (nil when no GitHub App

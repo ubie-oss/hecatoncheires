@@ -42,6 +42,7 @@ func cmdTick() *cli.Command {
 	var slackCfg config.Slack
 	var slackToolCfg config.SlackTool
 	var jiraCfg config.Jira
+	var googleCfg config.GoogleWorkspace
 	var webfetchCfg config.WebFetch
 	var notionToken string
 	var baseURL string
@@ -72,6 +73,7 @@ func cmdTick() *cli.Command {
 	flags = append(flags, slackCfg.RuntimeFlags()...)
 	flags = append(flags, slackToolCfg.Flags()...)
 	flags = append(flags, jiraCfg.Flags()...)
+	flags = append(flags, googleCfg.Flags()...)
 	flags = append(flags, webfetchCfg.Flags()...)
 
 	return &cli.Command{
@@ -90,6 +92,7 @@ func cmdTick() *cli.Command {
 					Slack:       &slackCfg,
 					SlackTool:   &slackToolCfg,
 					Jira:        &jiraCfg,
+					Google:      &googleCfg,
 					WebFetch:    &webfetchCfg,
 					NotionToken: notionToken,
 					BaseURL:     baseURL,
